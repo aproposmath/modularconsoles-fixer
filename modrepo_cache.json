@@ -1,0 +1,15 @@
+{
+    "sha256:9148cd869dbc96c8855d0e260c53cf9909ac35980763324cd87f4eb5bb5a69ca": {
+        "author": "aproposmath",
+        "branch": [
+            "main"
+        ],
+        "depends_on": [],
+        "digest": "sha256:9148cd869dbc96c8855d0e260c53cf9909ac35980763324cd87f4eb5bb5a69ca",
+        "id": "com.github.aproposmath.modularconsolesfixer",
+        "name": "ModularConsolesFixer",
+        "tag": [],
+        "url": "https://github.com/aproposmath/modularconsoles-fixer/releases/download/main/ModularConsolesFixer-main.zip",
+        "version": "0.0.1.3-dev"
+    }
+}
