@@ -1,17 +1,37 @@
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using System.Linq;
+using System.Collections.Generic;
+
+using BepInEx.Logging;
 
 public static class CompatibilityPatcher
 {
-    public static void Patch(ModuleDefinition module)
+    public static IEnumerable<string> TargetDLLs => GetDLLs();
+
+    static CompatibilityPatcher()
     {
-        AddXmlSaveLoadMethod(module);
-        AddInputHelpersMethod(module);
+        System.IO.File.WriteAllText( "patcher_loaded.txt", "loaded");
+    }
+    
+    public static IEnumerable<string> GetDLLs()
+    {
+        System.IO.File.AppendAllText( "patcher.log", "get dlls\n");
+        yield return "Assembly-CSharp.dll";
     }
 
-    private static void AddXmlSaveLoadMethod(ModuleDefinition module)
+    public static void Patch(AssemblyDefinition assembly)
     {
+        System.IO.File.AppendAllText( "patcher.log", "Patch called\n");
+
+        AddXmlSaveLoadMethod(assembly);
+        AddInputHelpersMethod(assembly);
+        assembly.Write("patched.dll");
+    }
+
+    private static void AddXmlSaveLoadMethod(AssemblyDefinition assembly)
+    {
+        var module = assembly.MainModule;
         var xmlSaveLoad = module.Types.First(t => t.Name == "XmlSaveLoad");
 
         if (xmlSaveLoad.Methods.Any(m =>
@@ -23,10 +43,11 @@ public static class CompatibilityPatcher
         var thingType = module.Types.First(t => t.Name == "Thing");
 
         var existingLoad = xmlSaveLoad.Methods.First(m =>
-            m.Name == "Load" &&
-            m.Parameters.Count == 2 &&
-            m.Parameters[0].ParameterType.FullName == thingSaveData.FullName &&
-            m.Parameters[1].ParameterType.MetadataType == MetadataType.Boolean);
+            m.Name == "Load"
+            && m.Parameters.Count == 2
+            && m.Parameters[0].ParameterType.FullName == thingSaveData.FullName
+            && m.Parameters[1].ParameterType.MetadataType == MetadataType.Boolean
+            && !m.GenericParameters.Any());
 
         var method = new MethodDefinition(
             "LoadThing",
@@ -39,7 +60,7 @@ public static class CompatibilityPatcher
             module.ImportReference(thingSaveData)));
 
         method.Parameters.Add(new ParameterDefinition(
-            "generateTerrain",
+            "generatesTerrain",
             ParameterAttributes.Optional,
             module.TypeSystem.Boolean)
         {
@@ -54,10 +75,14 @@ public static class CompatibilityPatcher
         il.Emit(OpCodes.Ret);
 
         xmlSaveLoad.Methods.Add(method);
+
+        
+        System.IO.File.AppendAllText( "patcher.log", "XMLSaveLoad Patch called\n");
     }
 
-    private static void AddInputHelpersMethod(ModuleDefinition module)
+    private static void AddInputHelpersMethod(AssemblyDefinition assembly)
     {
+        var module = assembly.MainModule;
         var inputHelpers = module.Types.First(t => t.Name == "InputHelpers");
 
         if (inputHelpers.Methods.Any(m =>
@@ -65,12 +90,11 @@ public static class CompatibilityPatcher
             m.Parameters.Count == 2))
             return;
 
-        var vector3Type = module.ImportReference(
-            module.Types.First(t => t.FullName == "UnityEngine.Vector3"));
-
         var existingMethod = inputHelpers.Methods.First(m =>
             m.Name == "GetCameraForwardGrid" &&
             m.Parameters.Count == 3);
+
+        var vector3Type = existingMethod.ReturnType;
 
         var method = new MethodDefinition(
             "GetCameraForwardGrid",
@@ -100,5 +124,6 @@ public static class CompatibilityPatcher
         il.Emit(OpCodes.Ret);
 
         inputHelpers.Methods.Add(method);
+        System.IO.File.AppendAllText( "patcher.log", "Camera Patch called\n");
     }
 }
