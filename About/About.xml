@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetadata xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>ModularConsolesFixer</Name>
+  <ModID>com.github.aproposmath.modularconsolesfixer</ModID>
+  <Author>aproposmath</Author>
+  <Version>0.0.1</Version>
+  <Description>
+    Preloader patch to fix game assemblies for backwards compatibility
+  </Description>
+  <ChangeLog>
+  </ChangeLog>
+  <WorkshopHandle></WorkshopHandle>
+  <Tags>
+  </Tags>
+  <InGameDescription><![CDATA[
+  Preloader patch to fix game assemblies for backwards compatibility
+]]></InGameDescription>
+</ModMetadata>
