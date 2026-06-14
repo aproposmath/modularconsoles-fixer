@@ -2,10 +2,79 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <AssemblyName>ModularConsolesFixer</AssemblyName>
-    <Description>Better visuals and vein compass for the Ore Detector device</Description>
-    <!-- Optional: Set this if it's not found automatically or you want to force a specific Stationeers directory -->
     <StationeersDirectory/>
   </PropertyGroup>
   <ItemGroup>
   </ItemGroup>
+  <PropertyGroup>
+      <MSBuildVerbosity>normal</MSBuildVerbosity>
+      <TargetFramework>net48</TargetFramework>
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+      <LangVersion>latest</LangVersion>
+      <Deterministic>true</Deterministic>
+      <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+      <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+      <EnableSourceControlManagerQueries
+          >false</EnableSourceControlManagerQueries> </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+      <PackageReference
+              Include="Microsoft.NETFramework.ReferenceAssemblies"
+              Version="1.0.2"
+              PrivateAssets="all"
+          />
+  </ItemGroup>
+  <ItemGroup>
+      <PackageReference Include="BepInEx.Core" Version="5.*" />
+      <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*" />
+      <PackageReference
+              Include="BepInEx.Analyzers"
+              Version="1.*"
+              PrivateAssets="all"
+          />
+      <PackageReference
+              Include="UnityEngine.Modules"
+              Version="2021.2.3"
+              IncludeAssets="compile"
+          />
+      
+      <!-- Game dll files -->
+      <Reference Include="Unity.TextMeshPro">
+          <HintPath>$(StationeersDllDir)/Unity.TextMeshPro.dll</HintPath>
+          <Private>false</Private>
+      </Reference>
+      <Reference Include="UniTask">
+          <HintPath>$(StationeersDllDir)/UniTask.dll</HintPath>
+          <Private>false</Private>
+      </Reference>
+      <Reference Include="Newtonsoft.Json">
+          <HintPath>$(StationeersDllDir)/Newtonsoft.Json.dll</HintPath>
+          <Private>false</Private>
+      </Reference>
+      <Reference Include="netstandard">
+          <HintPath>$(StationeersDllDir)/netstandard.dll</HintPath>
+          <Private>false</Private>
+      </Reference>
+      <Reference Include="netstandard">
+          <HintPath>$(StationeersDllDir)/UnityEngine.UI.dll</HintPath>
+          <Private>false</Private>
+      </Reference>
+      <Reference Include="RG.ImGui">
+          <HintPath>$(StationeersDllDir)/RG.ImGui.dll</HintPath>
+          <Private>false</Private>
+      </Reference>
+      <Compile Remove="Template/VersionInfo.g.cs" />
+      <Compile Include="Template/VersionInfo.g.cs" />
+  </ItemGroup>
+  <Target Name="GenerateVersion" BeforeTargets="BeforeBuild">
+    <Exec Command="python Template/create_version_info.py Template/VersionInfo.g.cs $(AssemblyName) About/About.xml $(Configuration)" />
+  </Target>
+  <Target Name="PrintPaths" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(StationeersDllDir)/Assembly-CSharp.dll') and $(StationeersDirectory) == ''" Text="Could not find Stationeers automatically, set the path manually in Main.props"/>
+    <Error Condition="!Exists('$(StationeersDllDir)/Assembly-CSharp.dll') and $(StationeersDirectory) != ''" Text="Could not find Stationeers at '$(StationeersDirectory)', remove or fix the manual entry in Main.props"/>
+  </Target>
+  <Target Name="Install" DependsOnTargets="Build">
+    <ItemGroup>
+      <AboutFiles Include="About/**/*.*" />
+    </ItemGroup>
+  </Target>
 </Project>

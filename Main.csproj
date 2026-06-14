@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="Main.props"/>
-  <Import Project="Template/Template.props"/>
   <Import Project="Template/FindStationeers.props"/>
+  <ItemGroup>
+    <Compile Remove="Template/ModUtils.cs" />
+  </ItemGroup>
 </Project>
